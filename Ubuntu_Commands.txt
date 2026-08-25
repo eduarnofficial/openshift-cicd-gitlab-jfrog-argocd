@@ -1,3 +1,4 @@
+********* DAY - 1 : 24th August 2026 - Monday **********
 
 Hi there - please use these Ubuntu commands :
 
@@ -238,7 +239,7 @@ oc describe svc demo-nginx
 
 
 
-
+********* DAY-2 : 25th August 2026 - Tuesday **********
 
 
 
