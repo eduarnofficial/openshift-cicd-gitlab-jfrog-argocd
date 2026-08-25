@@ -1,1 +1,247 @@
 
+Hi there - please use these Ubuntu commands :
+
+# 1. Update package index
+sudo apt update
+
+# 2. Install prerequisites
+sudo apt install -y ca-certificates curl gnupg
+
+# 3. Add Docker's official GPG key
+sudo install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+sudo chmod a+r /etc/apt/keyrings/docker.gpg
+
+# 4. Add the Docker repository
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \
+  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+  
+# 5. Update package index again
+sudo apt update
+
+# 6. Install Docker Engine, CLI, containerd, and plugins
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+
+# 7. Verify installation
+sudo docker --version
+
+sudo docker run hello-world
+
+#Enable Docker to start on boot:
+sudo systemctl enable docker
+sudo systemctl start docker
+
+# Check Docker service status
+sudo systemctl status docker
+
+# Confirm Docker info (client + daemon details)
+docker info
+
+# Pull and run a test container
+sudo docker pull ubuntu
+sudo docker run -it ubuntu bash
+
+#Open Another terminal - type below command
+
+sudo docker ps
+# Check for the Demo-app Director 
+
+cd demo-app/
+
+#Remove if any files exists
+
+rm -f Dockerfile
+
+rm -f index.html 
+
+# Write below Codes inside Dockefile 
+cat > Dockerfile << 'EOF'
+FROM nginx:alpine
+COPY index.html /usr/share/nginx/html/index.html
+EXPOSE 80
+EOF
+
+echo "<h1>Hello from Docker + JFrog + OpenShift Training</h1>" > index.html
+
+#Check the index.html file content 
+cat index.html
+
+#build the image 
+
+sudo docker build -t demo-app:1.0 .
+
+sudo docker images
+
+
+#Run it locally to test
+
+
+sudo docker run -d -p 8085:80 --name demo-app-test demo-app:1.0
+
+# Curl & Check the image:
+
+curl http://localhost:8085
+
+
+#Open in Browser also : http://localhost:8085
+
+# Check the running Container
+
+sudo docker ps
+
+# Try to go inside the container
+
+sudo docker exec -it demo-app-test /bin/sh
+
+#try ls
+
+ls
+
+pwd
+
+whoami
+
+
+# See the html application
+
+sudo useradd -m -s /bin/bash user1
+sudo useradd -m -s /bin/bash user2
+
+sudo passwd user1
+
+sudo passwd user2
+
+# Check these 
+
+sudo docker exec -it --user user1 demo-app-test bash
+
+sudo docker exec -it --user user2 demo-app-test bash
+
+
+# Openshift - Commands
+
+#First check OpenShift CLI
+
+oc version
+
+oc version
+
+# Openshift login: 
+oc login -u kubeadmin -p m3iMx-qvQ3r-qxcVB-v3K6u https://api.crc.testing:6443
+
+# Try to login 
+
+oc login https://api.crc.testing:6443
+
+
+# Go to:  https://oauth-openshift.apps-crc.testing/oauth/token/request
+
+then username: developer
+     password: developer
+     
+     generate APi token 
+     
+     and Login in the terminal 
+     
+#Check who you are 
+
+oc whoami
+
+# Show the server:
+
+oc whoami --show-server
+
+# Now - try with Admin privilages
+
+Launch : 
+
+oc login https://api.crc.testing:6443
+
+then login as admin
+
+
+
+# To Check admin creds use below command: 
+
+crc start -p ~/pull-secret.json
+
+
+# Try few OC - Admin Commands 
+
+oc get nodes
+oc get projects
+oc get pods --all-namespaces
+oc get namespaces
+oc get clusteroperators
+oc get clusterversion
+
+
+#Please create a new 
+
+oc new-project ajay-demo-proj11
+
+# Create a new Deployment:
+
+oc create deployment demo-nginx --image=nginx:alpine
+
+#Check the deployment
+
+oc get deployment
+
+#Check the Pods
+
+oc get pods
+
+
+# In case any errors - check the pod's Logs
+# Example:
+
+oc logs demo-nginx-b86b59766-wrd52
+
+# I try to use Openshift friendly nginx image
+
+oc set image deployment/demo-nginx demo-nginx=nginxinc/nginx-unprivileged:latest
+
+# Check the Container name & run the below command with unprevileged 
+
+oc set image deployment/demo-nginx nginx=nginxinc/nginx-unprivileged:latest
+
+# Watch the rollout 
+
+oc rollout status deployment/demo-nginx
+oc get pods -w
+
+#Check the ReplicaSet:
+
+oc get replicasets
+
+   or 
+   
+oc get rs
+
+# In case Container name not found - check with below command:
+
+oc get deployment demo-nginx -o jsonpath='{.spec.template.spec.containers[*].name}'
+
+#Create a Service
+
+
+oc expose deployment demo-nginx --port=80
+
+
+oc get services
+
+oc describe svc demo-nginx
+
+
+
+
+
+
+
+
+
+
